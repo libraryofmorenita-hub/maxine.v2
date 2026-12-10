@@ -14,7 +14,7 @@ from sensors.motion import MPU6050
 from sensors import temperature
 from ble_peripheral import VitalsPeripheral
 
-i2c = I2C(0, scl=Pin(22), sda=Pin(21), freq=400000)
+i2c = I2C(0, scl=Pin(22), sda=Pin(21), freq=100000  # MLX90614 is SMBus: 100 kHz max)
 pulse, imu = MAX30102(i2c), MPU6050(i2c)
 battery_adc = ADC(Pin(35))
 sm = SensorManager()
