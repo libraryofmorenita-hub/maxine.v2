@@ -11,9 +11,17 @@ test can assert both what a driver configured and what it read back.
 """
 
 
+# main.py builds its I2C at import time, before a test can hand one in, and the
+# MAX30102 constructor rejects a bus with no part ID. A test seeds this first so
+# importing the module gets a bus with plausible silicon behind it.
+DEFAULT_REGISTERS = {}
+
+
 class FakeI2C:
     def __init__(self, registers=None, freq=100_000):
         # {addr: {reg: bytes}}
+        if registers is None:
+            registers = DEFAULT_REGISTERS
         self.registers = {a: dict(r) for a, r in (registers or {}).items()}
         self.freq = freq
         self.writes = []   # (addr, reg, bytes) in order
@@ -89,3 +97,35 @@ class I2C(FakeI2C):
     def __init__(self, bus=0, scl=None, sda=None, freq=400_000, registers=None):
         super().__init__(registers=registers, freq=freq)
         self.bus, self.scl, self.sda = bus, scl, sda
+
+
+class UART:
+    """machine.UART(port, baudrate, tx=, rx=) — what the cuff is wired to.
+
+    `lines` is a list the test fills; readline() pops the next one, returning
+    None when empty, the way a real UART reports an idle bus.
+    """
+
+    def __init__(self, port=0, baudrate=9600, tx=None, rx=None, lines=None):
+        self.port, self.baudrate, self.tx, self.rx = port, baudrate, tx, rx
+        self.lines = list(lines or [])
+        self.written = []
+
+    def write(self, data):
+        self.written.append(bytes(data))
+        return len(data)
+
+    def readline(self):
+        return self.lines.pop(0) if self.lines else None
+
+    def any(self):
+        return len(self.lines)
+
+
+class SPI:
+    def __init__(self, bus=0, baudrate=0, sck=None, mosi=None, miso=None, **kw):
+        self.bus, self.baudrate = bus, baudrate
+        self.written = []
+
+    def write(self, data):
+        self.written.append(bytes(data))
