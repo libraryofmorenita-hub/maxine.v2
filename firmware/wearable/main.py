@@ -62,4 +62,7 @@ async def report():
 async def run():
     await asyncio.gather(sample(), report())
 
-asyncio.run(run())
+# The board runs this file as __main__, so the loop still starts on device.
+# The guard is what lets the tests import the module and exercise the handlers.
+if __name__ == "__main__":
+    asyncio.run(run())
