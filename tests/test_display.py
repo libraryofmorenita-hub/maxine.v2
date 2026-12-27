@@ -114,10 +114,17 @@ def test_show_redraws_when_a_fault_appears(capsys):
     assert "! link: no packet for 20 s" in capsys.readouterr().out
 
 
-def test_a_systolic_without_a_diastolic_raises(capsys):
-    # Documenting a real sharp edge rather than asserting it is fine. Line 33
-    # guards on sbp alone and then indexes dbp, so a half-populated reading
-    # takes down the display task. main.py always sets the pair together, so
-    # this cannot happen today; it would bite anyone who sets sbp elsewhere.
-    with pytest.raises(KeyError):
-        Screen().show({"sbp": 128}, "calm", [])
+@pytest.mark.parametrize("reading", ({"sbp": 128}, {"dbp": 82}))
+def test_a_half_populated_pressure_shows_dashes(reading, capsys):
+    # Fixed Dec 27 2026. The guard tested sbp and then indexed both, so a
+    # reading with one half raised KeyError and took down the display task.
+    # main.py sets the pair together, so it could not happen from there, and
+    # it would have bitten anyone setting either half elsewhere. Half a blood
+    # pressure is not a reading, so it prints as missing.
+    Screen().show(reading, "calm", [])
+    assert lines(capsys)[1] == "BP   --"
+
+
+def test_both_halves_still_print_together(capsys):
+    Screen().show({"sbp": 128, "dbp": 82}, "calm", [])
+    assert lines(capsys)[1] == "BP   128/82"

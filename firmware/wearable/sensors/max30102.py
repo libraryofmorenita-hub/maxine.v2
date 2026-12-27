@@ -12,7 +12,7 @@ class MAX30102:
         if self._r(PART_ID) != 0x15:
             raise OSError("MAX30102 not found")
         self._w(MODE, 0x40)                 # reset
-        self._w(0x08, 0x4F)                 # FIFO: 4-sample average, rollover on
+        self._w(0x08, 0x5F)                 # FIFO: 4-sample avg, rollover ON (bit 4), almost-full 15
         self._w(SPO2_CFG, 0x27)             # 4096 nA range, 100 sps, 18-bit
         self._w(LED1, led_current)
         self._w(LED2, led_current)

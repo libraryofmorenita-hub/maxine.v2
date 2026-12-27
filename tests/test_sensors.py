@@ -134,18 +134,24 @@ def test_fifo_config_matches_the_sample_rate_the_driver_reports():
     assert s.fs == 25
 
 
-def test_fifo_rollover_is_currently_off_despite_the_comment():
-    # Pinning real behaviour, not endorsing it. firmware/wearable/sensors/
-    # max30102.py writes 0x4F to 0x08 and comments "rollover on", but bit 4 is
-    # clear, so rollover is OFF: when the FIFO fills, new samples are dropped
-    # instead of old ones. 0x5F would turn it on. Raised Dec 23 2026; change
-    # this test when the firmware decision is made.
+def test_fifo_keeps_the_newest_samples_when_it_fills():
+    # Decided Dec 27 2026. The driver wrote 0x4F while commenting "rollover
+    # on", and bit 4 was clear, so rollover was off and a full FIFO dropped
+    # NEW samples and kept stale ones.
+    #
+    # The sample loop polls every 40 ms against 25 samples a second, so a
+    # 32-deep FIFO never fills in normal running. It fills when the loop
+    # stalls, during a BLE write or a GC pause. With rollover off, a stall
+    # keeps the samples from BEFORE it and the write pointer stops advancing,
+    # so the count goes wrong too. A rolling 10 s heart rate window wants the
+    # newest samples, so rollover is on.
     bus = pulse_bus()
     MAX30102(bus)
     cfg = bus.wrote(PULSE_ADDR, 0x08)
-    assert cfg == 0x4F
+    assert cfg == 0x5F
     assert (cfg >> 5) & 0b111 == 0b010, "4-sample average"
-    assert (cfg >> 4) & 1 == 0, "rollover off, which contradicts the comment"
+    assert (cfg >> 4) & 1 == 1, "rollover on: a full FIFO sheds the oldest"
+    assert cfg & 0b1111 == 15, "almost-full at 15"
 
 
 def ready(sensor, bus, wr, rd, fifo=b"\x00\x00\x00\x00\x00\x00"):
