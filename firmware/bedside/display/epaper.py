@@ -30,7 +30,7 @@ class Screen:
     def show(self, d, state, faults):
         lines = [
             "HR   " + fmt(d.get("hr"), " bpm"),
-            "BP   " + ("--" if d.get("sbp") is None else "%d/%d" % (d["sbp"], d["dbp"])),
+            "BP   " + ("--" if d.get("sbp") is None or d.get("dbp") is None else "%d/%d" % (d["sbp"], d["dbp"])),
             "TEMP " + fmt(d.get("temp_c"), " C", 1),
             "RESP " + fmt(d.get("resp"), " /min"),
             "",
