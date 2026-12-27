@@ -62,6 +62,12 @@ Set `self.name` and `self.poll_interval_ms` as class attributes.
 
 ---
 
+## Licensing your contribution
+
+You keep your copyright. Your contribution carries the license that [`LICENSING.md`](LICENSING.md) gives for that kind of file.
+
+---
+
 ## Questions?
 
 Open an issue with the `question` label. No question is too basic.

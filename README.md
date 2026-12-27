@@ -121,16 +121,13 @@ Everything in `shared/` uses only the Python subset MicroPython supports, so the
 
 ## License
 
-This project is licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**.
+| What | License |
+|---|---|
+| Firmware, software and web pages | Apache-2.0 |
+| Hardware design (`BOM.md`, `docs/WIRING.md`) | CERN-OHL-W-2.0 |
+| Documentation and images | CC BY 4.0 |
 
-You are free to:
-- **Share** — copy and redistribute the material in any medium or format
-- **Adapt** — remix, transform, and build upon the material for any purpose
-
-Under the following terms:
-- **Attribution** — You must give appropriate credit, provide a link to the license, and indicate if changes were made.
-
-See [`LICENSE`](LICENSE) for full terms.
+[`LICENSING.md`](LICENSING.md) has the full map, what the licenses leave out, and the terms for contributions.
 
 ---
 

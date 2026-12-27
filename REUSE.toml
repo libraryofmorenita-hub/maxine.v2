@@ -1,0 +1,17 @@
+version = 1
+
+# Later entries win. See LICENSING.md for the same map in words.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2025-2026 Amelia Arabe"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["firmware/**", "tools/**", "tests/**", "*.html", "*.sql", "*.yml", "requirements-dev.txt", ".gitignore", "REUSE.toml", ".github/**"]
+SPDX-FileCopyrightText = "2025-2026 Amelia Arabe"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["BOM.md", "docs/WIRING.md"]
+SPDX-FileCopyrightText = "2025-2026 Amelia Arabe"
+SPDX-License-Identifier = "CERN-OHL-W-2.0"
